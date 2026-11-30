@@ -1031,9 +1031,11 @@
   }
 
   .inline-qr-canvas {
-    width: 72px;
-    height: 72px;
-    border: 1px solid var(--gold-primary);
+    width: 74px;
+    height: 74px;
+    border: 1.5px solid var(--gold-primary);
+    background: #f3e0ab;
+    padding: 3px;
     margin-block-end: 5px;
   }
 
@@ -1125,70 +1127,89 @@
   }
 
   /* =========================================================
-     STATION 4: ROYAL PORTRAIT GALLERY (4 Distinct Bespoke Frames)
+     STATIONS 4–7: CORRIDOR PORTRAIT DOORS (Alternating Portals)
      ========================================================= */
-  .royal-gallery-salon {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(180px, 240px));
-    gap: clamp(12px, 1.8vw, 24px);
-    width: 100%;
-    justify-content: center;
+  .door-corridor-stage {
+    perspective: 1200px;
+    transform-style: preserve-3d;
+  }
+
+  .door-corridor-unit {
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    gap: 14px;
+    transform-style: preserve-3d;
+    will-change: transform;
   }
 
-  .gallery-portrait-slot {
+  .monument-portrait-frame {
     position: relative;
-    width: 100%;
+    width: min(465px, 84dvw, calc(73dvh * 0.746));
+    aspect-ratio: 896 / 1200;
   }
 
-  .frame-variant-arch { aspect-ratio: 896 / 1200; }
-  .frame-variant-rococo { aspect-ratio: 896 / 1200; }
-  .frame-variant-cameo { aspect-ratio: 1 / 1; }
-  .frame-variant-rect { aspect-ratio: 1200 / 896; }
-
-  .gallery-photo-window {
+  .monument-photo-window {
     position: absolute;
     z-index: 1;
     overflow: hidden;
+    background: linear-gradient(180deg, #ededef 0%, #f5f5f7 52%, #dedee2 100%);
   }
 
-  .gallery-photo-window::after {
+  .monument-photo-window::after {
     content: '';
     position: absolute;
     inset: 0;
-    box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.25);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.22);
     pointer-events: none;
   }
 
+  .portrait-photo-full {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 26%;
+    display: block;
+    filter: brightness(1.06) contrast(1.03) saturate(1.06);
+  }
+
   .window-arch {
-    left: 26.5%;
-    right: 26.5%;
+    left: 26.4%;
+    right: 26.4%;
     top: 17.5%;
     bottom: 21%;
     border-radius: 50% 50% 2px 2px / 34% 34% 2px 2px;
   }
 
-  .window-rococo {
-    left: 26%;
-    right: 26%;
-    top: 20.5%;
-    bottom: 20.5%;
-    clip-path: polygon(22% 0%, 78% 0%, 100% 18%, 100% 82%, 78% 100%, 22% 100%, 0% 82%, 0% 18%);
+  .window-versailles {
+    left: 20.1%;
+    right: 20.1%;
+    top: 15%;
+    bottom: 15.1%;
   }
 
-  .window-cameo {
-    left: 24%;
-    right: 24%;
-    top: 26%;
-    bottom: 22%;
-    border-radius: 50%;
+  .window-cartouche {
+    left: 27.1%;
+    right: 27.1%;
+    top: 22.9%;
+    bottom: 19.6%;
   }
 
-  .window-rect {
-    left: 20.2%;
-    right: 19.6%;
-    top: 25.2%;
-    bottom: 25.4%;
+  .window-portal {
+    left: 26.1%;
+    right: 25.9%;
+    top: 22.6%;
+    bottom: 8.6%;
+    border-radius: 50% 50% 2px 2px / 30% 30% 2px 2px;
+  }
+
+  .door-plaque-caption {
+    font-family: var(--font-editorial);
+    font-size: clamp(0.88rem, 0.74rem + 0.5vw, 1.18rem);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.98);
   }
 
   /* =========================================================
@@ -1631,9 +1652,9 @@
 
   .gold-qr-canvas {
     border: 2px solid var(--gold-primary);
-    padding: 8px;
-    background: #0b0204;
-    box-shadow: 0 0 25px rgba(212, 175, 55, 0.3);
+    padding: 6px;
+    background: #f3e0ab;
+    box-shadow: 0 0 25px rgba(212, 175, 55, 0.35);
     flex-shrink: 0;
   }
 
@@ -1654,11 +1675,6 @@
     .carved-location-frame {
       display: none;
     }
-
-    .royal-gallery-salon {
-      grid-template-columns: repeat(2, minmax(135px, 210px));
-      gap: 14px 12px;
-    }
   }
 
   @media (max-width: 600px) {
@@ -1671,9 +1687,8 @@
       gap: 0.08em 0.24em;
     }
 
-    .royal-gallery-salon {
-      grid-template-columns: repeat(2, minmax(125px, 44dvw));
-      gap: 10px 8px;
+    .monument-portrait-frame {
+      width: min(88dvw, calc(72dvh * 0.746), 375px);
     }
 
     .imperial-scroll-plaque {
@@ -1682,8 +1697,8 @@
     }
 
     .scroll-inner-area {
-      left: 18.5%;
-      right: 18.5%;
+      left: 17.5%;
+      right: 17.5%;
       top: 15.5%;
       bottom: 14.5%;
       padding: 2px 4px;
@@ -1703,7 +1718,7 @@
     }
 
     .parchment-18-grid li {
-      font-size: 0.62rem;
+      font-size: clamp(0.54rem, 2.55vw, 0.64rem);
     }
 
     .rsvp-inner-form {

@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
+import QRCode from 'qrcode';
 
 /* =========================================================================
    0. PRODUCTION CONSTANTS (Rhian Jade Bianzon • January 9, 2027)
    ========================================================================= */
 const DEBUT_DATE_ISO = '2027-01-09T17:00:00+08:00';
-const TOTAL_STATIONS = 12;
-const STATION_STEP_Z = 1000;
-const MAX_CORRIDOR_Z = (TOTAL_STATIONS - 1) * STATION_STEP_Z; // 11000
+const VENUE_MAPS_URL = 'https://maps.app.goo.gl/jVwRaHNyF1WUoRJa9';
+const TOTAL_STATIONS = 15;
+const STATION_STEP_Z = 950;
+const MAX_CORRIDOR_Z = (TOTAL_STATIONS - 1) * STATION_STEP_Z; // 13300
 
 /* =========================================================================
    1. ROYAL ORCHESTRAL WALTZ & CHIME AUDIO ENGINE (Web Audio API)
@@ -457,27 +459,57 @@ orbsScene.add(whiteOrb);
 });
 
 /* =========================================================================
-   6. POPULATE SEPARATE 18S PARCHMENT PLAQUES (Stations 6–9)
+   6. POPULATE 18TH SPECIALS IMPERIAL DECREE SCROLLS (Stations 9–12)
    ========================================================================= */
-function fill18PlaqueList(olId, roleTitle) {
+const ROSES_LIST = [
+  'Kuya Kc', 'Andrei', 'Kuya Aj', 'Jemjem', 'Aries', 'Tatin',
+  'Aljon', 'Kuya Pj', 'Kuya Carlo', 'Kuya Michael', 'Ninong Junjun', 'Ninong Bekbek',
+  'Ninong Melvin', 'Tatay', 'Tito Junjun', 'Tito Diwang', 'Tito Allan', 'Papa Rey'
+];
+
+const CANDLES_LIST = [
+  'Aira', 'Aljon', 'Jasmine', 'Ronald', 'Aries', 'Nika',
+  'Kristel', 'Keith', 'Dylan', 'Eugene', 'Mikhaela', 'Sophia Loren',
+  'Jean Sandra', 'Denise', 'Samantha', 'Tita Tinay', 'Mommy Isang', 'Lola Bay'
+];
+
+const GIFTS_LIST = [
+  'Tita Adel', 'Tita Ligaya', 'Tita Edith', 'Lola Ineng', 'Maam Princess', 'Jody',
+  'Mhyca', 'Faustine', 'Jamilia', 'Phia', 'Andrea', 'Alexa Faye',
+  'Mariel', 'Tita Tintin', 'Tita Anna', 'Tita Joy', 'Tita Marian', 'Cheska'
+];
+
+const BILLS_LIST = [
+  'Tito Diwang', 'Tito Allan', 'Tito Junjun', 'Ninong Jun', 'Ninang Kaye', 'Ate Maricel',
+  'Ate Yeyen', 'Tito Dhie', 'Ninong Papu', 'Ninong Ross', 'Kuya Kc', 'Kuya Michael',
+  'Kuya Carlo', 'Ninong Bekbek', 'Ninong Melvin', 'Tito Iles', 'Tito Nick', 'Lolo Fedie'
+];
+
+function fill18PlaqueList(olId, names) {
   const ol = document.getElementById(olId);
   if (!ol) return;
   ol.innerHTML = '';
-  for (let i = 1; i <= 18; i++) {
-    const num = String(i).padStart(2, '0');
+  names.forEach((guestName, i) => {
+    const num = String(i + 1).padStart(2, '0');
     const li = document.createElement('li');
-    li.innerHTML = `<strong>${num}.</strong> <span>${roleTitle} ${num}</span>`;
+    const strong = document.createElement('strong');
+    strong.textContent = `${num}.`;
+    const span = document.createElement('span');
+    span.textContent = guestName;
+    li.appendChild(strong);
+    li.appendChild(document.createTextNode(' '));
+    li.appendChild(span);
     ol.appendChild(li);
-  }
+  });
 }
 
-fill18PlaqueList('list-18-roses', 'Cavalier');
-fill18PlaqueList('list-18-candles', 'Candle Bearer');
-fill18PlaqueList('list-18-treasures', 'Treasure');
-fill18PlaqueList('list-18-bills', 'Sponsor');
+fill18PlaqueList('list-18-roses', ROSES_LIST);
+fill18PlaqueList('list-18-candles', CANDLES_LIST);
+fill18PlaqueList('list-18-gifts', GIFTS_LIST);
+fill18PlaqueList('list-18-bills', BILLS_LIST);
 
 /* =========================================================================
-   7. LIVE COUNTDOWN & GOLDEN QR CODE
+   7. LIVE COUNTDOWN & SCANNABLE GOLDEN VENUE QR CODE
    ========================================================================= */
 const DEBUT_TARGET_MS = new Date(DEBUT_DATE_ISO).getTime();
 const cdDays = document.getElementById('cd-days');
@@ -502,32 +534,26 @@ function updateCountdown() {
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
-function drawGoldQrCode(canvasEl, size, cellPx, offsetPx) {
+function renderVenueQrCode(canvasEl, widthPx) {
   if (!canvasEl) return;
-  const qctx = canvasEl.getContext('2d');
-  qctx.fillStyle = '#080203';
-  qctx.fillRect(0, 0, size, size);
-  qctx.fillStyle = '#d4af37';
-  const pattern = [
-    [1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1],
-    [1,0,0,0,0,0,1,0,0,1,1,0,0,0,0,0,1],
-    [1,0,1,1,1,0,1,0,1,0,1,0,1,1,1,0,1],
-    [1,0,1,1,1,0,1,0,1,1,1,0,1,1,1,0,1],
-    [1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1],
-    [1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1]
-  ];
-  for (let r = 0; r < 17; r++) {
-    for (let c = 0; c < 17; c++) {
-      const row = pattern[r % pattern.length];
-      if (row[c % row.length]) {
-        qctx.fillRect(offsetPx + c * cellPx, offsetPx + r * cellPx, cellPx * 0.82, cellPx * 0.82);
+  QRCode.toCanvas(
+    canvasEl,
+    VENUE_MAPS_URL,
+    {
+      width: widthPx,
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: {
+        dark: '#180206',
+        light: '#f3e0ab'
       }
-    }
-  }
+    },
+    () => {}
+  );
 }
 
-drawGoldQrCode(document.getElementById('inline-qr-canvas'), 96, 4.8, 7);
-drawGoldQrCode(document.getElementById('qr-canvas'), 180, 8.8, 15);
+renderVenueQrCode(document.getElementById('inline-qr-canvas'), 92);
+renderVenueQrCode(document.getElementById('qr-canvas'), 180);
 
 /* =========================================================================
    8. OPENING ENVELOPE & ZOOM-INTO-BALLROOM SEQUENCE
@@ -901,7 +927,8 @@ function animate() {
   singleBallroomMat.uniforms.uWalkProgress.value = walkProgress;
   singleBallroomMat.uniforms.uParallax.value.set(smoothMouse.x, smoothMouse.y);
 
-  // Smooth Non-Overlapping Spatial Z-Flight across all 12 Stations
+  // Smooth Non-Overlapping Spatial Z-Flight across all 15 Stations
+  const isCompactScreen = window.innerWidth <= 640;
   stationElements.forEach((el, idx) => {
     const stationZ = idx * STATION_STEP_Z;
     const delta = (currentZ - stationZ) / STATION_STEP_Z;
@@ -927,6 +954,36 @@ function animate() {
     el.style.opacity = opacity.toFixed(3);
     el.style.transform = `translate3d(${(smoothMouse.x * -10 * (1 - absDelta * 0.4)).toFixed(1)}px, ${yPx.toFixed(1)}px, ${zPx.toFixed(1)}px) scale(${scale.toFixed(3)})`;
     el.classList.toggle('station-active', absDelta < 0.36);
+
+    // Portfolio DoorSection.jsx dynamic corridor-wing swing for separated Portrait Doors (Stations 4–7)
+    const doorSide = el.dataset.doorSide;
+    if (doorSide) {
+      const doorUnit = el.querySelector('.door-corridor-unit');
+      if (doorUnit) {
+        const dir = doorSide === 'left' ? -1 : 1;
+        let tiltDeg = 0;
+        let xVw = 0;
+        let doorScale = 1;
+
+        if (delta <= 0) {
+          // Approaching along the corridor: angled inward along corridor wall -> smoothly swings to face user (easeOutQuad)
+          const t = THREE.MathUtils.clamp(1 - absDelta / 0.5, 0, 1);
+          const easedT = t * (2 - t);
+          tiltDeg = dir * -(isCompactScreen ? 26 : 42) * (1 - easedT);
+          xVw = dir * (isCompactScreen ? 9 : 18) * (1 - easedT);
+          doorScale = 0.86 + 0.14 * easedT;
+        } else {
+          // Walking past the portal: swings out to side wall and glides past
+          const p = THREE.MathUtils.clamp(delta / 0.5, 0, 1);
+          const easedPast = p * p;
+          tiltDeg = dir * (isCompactScreen ? 22 : 34) * easedPast;
+          xVw = dir * (isCompactScreen ? 15 : 28) * easedPast;
+          doorScale = 1 + 0.2 * easedPast;
+        }
+
+        doorUnit.style.transform = `translate3d(${xVw.toFixed(2)}vw, 0, 0) rotateY(${tiltDeg.toFixed(2)}deg) scale(${doorScale.toFixed(3)})`;
+      }
+    }
   });
 
   // 3D Subtle Gold Dust & Falling Crimson Rose Petals
@@ -953,8 +1010,8 @@ function animate() {
 
   bgRenderer.render(bgScene, bgCamera);
 
-  // Station 5: Cloche Sparks
-  if (Math.abs(currentZ - 5 * STATION_STEP_Z) < 1100) {
+  // Station 8: Cloche Sparks
+  if (Math.abs(currentZ - 8 * STATION_STEP_Z) < 1100) {
     const cAttr = cSparkGeo.attributes.position;
     for (let i = 0; i < cSparkCount; i++) {
       let cy = cAttr.getY(i) + 0.009;
@@ -965,8 +1022,8 @@ function animate() {
     clocheRenderer.render(clocheScene, clocheCam);
   }
 
-  // Station 10: 3D PBR Swatch Orbs (Obsidian Black, 24k Gold & Ivory White)
-  if (Math.abs(currentZ - 10 * STATION_STEP_Z) < 1100) {
+  // Station 13: 3D PBR Swatch Orbs (Obsidian Black, 24k Gold & Ivory White)
+  if (Math.abs(currentZ - 13 * STATION_STEP_Z) < 1100) {
     blackOrb.rotation.y = elapsed * 0.55;
     blackOrb.rotation.x = Math.sin(elapsed * 0.7) * 0.2;
     goldOrb.rotation.y = -elapsed * 0.65;
