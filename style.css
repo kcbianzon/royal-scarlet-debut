@@ -1329,50 +1329,79 @@
   }
 
   /* =========================================================
-     STATION 10: ATTIRE & GIFT GUIDE (3D PBR SWATCH ORBS)
+     STATION 13: DRESS CODE (Black, Gold & White Attire Showcase)
      ========================================================= */
-  .orbs-sanctuary-wrap {
-    width: min(720px, 92dvw);
-    padding: 8px 12px;
-  }
-
-  #orbs-canvas {
-    width: 100%;
-    height: clamp(140px, 24dvh, 210px);
-    display: block;
-    filter: drop-shadow(0 20px 42px rgba(0, 0, 0, 0.92));
-  }
-
-  .orbs-caption-row {
+  .attire-showcase-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-block-start: 10px;
-    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.98);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 2.2vw, 30px);
+    width: min(880px, 94dvw);
+    align-items: end;
+    margin-block-start: 6px;
   }
 
-  .orbs-caption-row h3 {
+  .attire-pair-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .attire-figure-img {
+    width: 100%;
+    max-width: clamp(96px, 27dvw, 250px);
+    height: clamp(105px, 22dvh, 230px);
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.94));
+    transition: transform 0.3s ease;
+  }
+
+  .attire-black-glow {
+    filter: drop-shadow(0 0 18px rgba(247, 228, 158, 0.28)) drop-shadow(0 18px 34px rgba(0, 0, 0, 0.96));
+  }
+
+  .attire-pair-card:hover .attire-figure-img {
+    transform: translateY(-4px) scale(1.03);
+  }
+
+  .attire-pair-card h3 {
     font-family: var(--font-serif);
-    font-size: clamp(0.7rem, 0.58rem + 0.35vw, 0.88rem);
-    letter-spacing: 0.14em;
+    font-size: clamp(0.76rem, 0.62rem + 0.4vw, 0.98rem);
+    letter-spacing: 0.16em;
     text-transform: uppercase;
+    color: var(--gold-light);
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.98);
+  }
+
+  .attire-pair-card p {
+    font-family: var(--font-body);
+    font-size: clamp(0.88rem, 0.78rem + 0.25vw, 1.06rem);
+    color: rgba(250, 239, 215, 0.9);
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.98);
+  }
+
+  .adults-only-note {
+    max-width: 54ch;
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: rgba(12, 2, 5, 0.8);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    font-family: var(--font-body);
+    font-size: clamp(0.84rem, 0.76rem + 0.28vw, 1.02rem);
+    line-height: 1.4;
+    color: var(--gold-champagne);
+    text-wrap: pretty;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.92);
+  }
+
+  .adults-only-note strong {
     color: var(--gold-light);
   }
 
-  .orbs-caption-row p {
-    font-family: var(--font-body);
-    font-size: clamp(0.85rem, 0.76rem + 0.25vw, 1.02rem);
-    color: rgba(250, 239, 215, 0.88);
-  }
-
-  .gift-guide-note {
-    font-family: var(--font-body);
-    font-style: italic;
-    font-size: clamp(1rem, 0.88rem + 0.38vw, 1.22rem);
-    color: var(--gold-champagne);
-    max-width: 52ch;
-    text-wrap: pretty;
-    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.98);
+  .rsvp-plaque {
+    height: min(65dvh, 600px);
   }
 
   /* =========================================================
@@ -1498,61 +1527,6 @@
     background: radial-gradient(circle at 35% 35%, #fff2b2 0%, #d4af37 50%, #785510 95%);
     color: #291802;
     box-shadow: 0 0 32px rgba(247, 228, 158, 0.95);
-  }
-
-  /* =========================================================
-     MINIMAL BOTTOM SCROLL HINT (Zero Roman Numerals!)
-     ========================================================= */
-  .walk-affordance {
-    position: fixed;
-    inset-block-end: 18px;
-    inset-inline: 0;
-    z-index: 70;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding-inline: 16px;
-    pointer-events: none;
-    font-family: var(--font-ui);
-    font-size: clamp(0.62rem, 0.54rem + 0.22vw, 0.72rem);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgba(250, 239, 215, 0.72);
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.98);
-    transition: opacity 0.6s ease;
-  }
-
-  .walk-affordance.hidden-after-scroll {
-    opacity: 0;
-  }
-
-  .mouse-wheel-icon {
-    width: 14px;
-    height: 22px;
-    flex-shrink: 0;
-    border: 1.5px solid var(--gold-primary);
-    border-radius: 7px;
-    position: relative;
-    display: inline-block;
-  }
-
-  .mouse-wheel-icon::after {
-    content: '';
-    position: absolute;
-    top: 4px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 2px;
-    height: 4px;
-    background: var(--gold-light);
-    border-radius: 2px;
-    animation: wheelScroll 1.6s infinite ease-in-out;
-  }
-
-  @keyframes wheelScroll {
-    0% { top: 4px; opacity: 1; }
-    100% { top: 12px; opacity: 0; }
   }
 
   /* =========================================================
@@ -1753,21 +1727,29 @@
       font-size: 0.42rem;
     }
 
-    .orbs-sanctuary-wrap {
-      width: 94dvw;
-      padding: 4px 2px;
+    .rsvp-plaque {
+      width: min(86dvw, calc(63dvh * 0.746), 375px);
+      height: auto;
     }
 
-    #orbs-canvas {
-      height: 138px;
-    }
-
-    .orbs-caption-row {
+    .attire-showcase-grid {
       gap: 6px;
+      width: 94dvw;
+      padding-inline: 4px;
     }
 
-    .orbs-caption-row h3 { font-size: 0.58rem; letter-spacing: 0.06em; }
-    .orbs-caption-row p { font-size: 0.7rem; }
+    .attire-figure-img {
+      max-width: 100%;
+      height: clamp(96px, 18dvh, 140px);
+    }
+
+    .attire-pair-card h3 { font-size: 0.64rem; letter-spacing: 0.08em; }
+    .attire-pair-card p { font-size: 0.72rem; }
+
+    .adults-only-note {
+      padding: 8px 12px;
+      font-size: 0.78rem;
+    }
 
     .venue-modal-body {
       flex-direction: column;
@@ -1777,8 +1759,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .entrance-hint,
-    .seal-glow-ring,
-    .mouse-wheel-icon::after {
+    .seal-glow-ring {
       animation: none;
     }
   }

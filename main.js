@@ -80,39 +80,20 @@ class RoyalAudioManager {
 
   startWaltz() {
     if (this.isWaltzRunning) return;
-    this.init();
     this.isWaltzRunning = true;
-    const waltzProgression = [
-      [220.0, 261.63, 329.63, 440.0, 523.25],
-      [174.61, 220.0, 261.63, 349.23, 440.0],
-      [196.0, 246.94, 293.66, 392.0, 493.88],
-      [164.81, 207.65, 246.94, 329.63, 415.3]
-    ];
-    let bar = 0;
-    const playBar = () => {
-      if (!this.isWaltzRunning || this.isMuted || this.musicVolume <= 0.01) return;
-      try {
-        const chord = waltzProgression[bar % waltzProgression.length];
-        bar++;
-        chord.forEach((freq, i) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = i === 0 ? 'triangle' : 'sine';
-          const t0 = this.ctx.currentTime + i * 0.22;
-          osc.frequency.setValueAtTime(freq, t0);
-          const vol = (i === 0 ? 0.038 : 0.022) * this.musicVolume;
-          gain.gain.setValueAtTime(0.0001, t0);
-          gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.18);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.8);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(t0);
-          osc.stop(t0 + 2.9);
-        });
-      } catch (_) {}
-    };
-    playBar();
-    this.waltzTimer = setInterval(playBar, 3000);
+    if (!this.bgAudio) {
+      this.bgAudio = new Audio('./assets/beauty_and_the_beast_instrumental.mp3');
+      this.bgAudio.loop = true;
+      this.bgAudio.preload = 'auto';
+    }
+    this.syncMusicState();
+    this.bgAudio.play().catch(() => {});
+  }
+
+  syncMusicState() {
+    if (!this.bgAudio) return;
+    this.bgAudio.muted = this.isMuted;
+    this.bgAudio.volume = this.isMuted ? 0 : this.musicVolume;
   }
 }
 
@@ -371,94 +352,6 @@ const cSparkMat = new THREE.PointsMaterial({
 clocheScene.add(new THREE.Points(cSparkGeo, cSparkMat));
 
 /* =========================================================================
-   5. DEDICATED THREE.JS SCENE: 3D PBR DRESS CODE SWATCH ORBS (`#orbs-canvas`)
-   ========================================================================= */
-const orbsCanvas = document.getElementById('orbs-canvas');
-const orbsScene = new THREE.Scene();
-const orbsCamera = new THREE.PerspectiveCamera(40, 720 / 200, 0.1, 50);
-orbsCamera.position.set(0, 0, 6.2);
-
-const orbsRenderer = new THREE.WebGLRenderer({
-  canvas: orbsCanvas,
-  antialias: true,
-  alpha: true
-});
-orbsRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-orbsRenderer.toneMappingExposure = 1.45;
-
-function resizeOrbsScene() {
-  if (!orbsCanvas || !orbsCanvas.parentElement) return;
-  const w = Math.max(260, orbsCanvas.parentElement.clientWidth - 4);
-  const h = orbsCanvas.clientHeight || (window.innerWidth <= 600 ? 138 : Math.min(210, Math.max(145, Math.round(window.innerHeight * 0.24))));
-  orbsRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  orbsRenderer.setSize(w, h, false);
-  orbsCamera.aspect = w / Math.max(1, h);
-
-  // Ensure all 3 orbs + gold halo rings (-3.75 .. +3.75 world X) fit comfortably inside mobile & desktop aspect ratios
-  const minHalfWorldW = 4.05;
-  const vHalfTan = Math.tan(THREE.MathUtils.degToRad(orbsCamera.fov * 0.5));
-  orbsCamera.position.z = Math.max(6.2, minHalfWorldW / (Math.max(0.5, orbsCamera.aspect) * vHalfTan));
-  orbsCamera.updateProjectionMatrix();
-}
-
-orbsScene.add(new THREE.AmbientLight(0xfff5e0, 2.6));
-const orbsFrontDir = new THREE.DirectionalLight(0xfff8e7, 3.8);
-orbsFrontDir.position.set(2, 3, 6);
-orbsScene.add(orbsFrontDir);
-
-const orbsKeyLight = new THREE.PointLight(0xfff0c2, 18.0, 30);
-orbsKeyLight.position.set(3, 4, 5);
-orbsScene.add(orbsKeyLight);
-
-const orbsRimLight = new THREE.PointLight(0xffd768, 14.0, 25);
-orbsRimLight.position.set(-4, -2, 4);
-orbsScene.add(orbsRimLight);
-
-const goldPBR = new THREE.MeshStandardMaterial({
-  color: 0xd4af37,
-  metalness: 0.92,
-  roughness: 0.2
-});
-
-const sphereGeo = new THREE.SphereGeometry(0.98, 48, 48);
-
-const blackOrb = new THREE.Mesh(
-  sphereGeo,
-  new THREE.MeshPhysicalMaterial({
-    color: 0x0b0a0e,
-    roughness: 0.42,
-    metalness: 0.22,
-    clearcoat: 0.65,
-    clearcoatRoughness: 0.22
-  })
-);
-blackOrb.position.x = -2.5;
-orbsScene.add(blackOrb);
-
-const goldOrb = new THREE.Mesh(sphereGeo, goldPBR);
-goldOrb.position.x = 0;
-orbsScene.add(goldOrb);
-
-const whiteOrb = new THREE.Mesh(
-  sphereGeo,
-  new THREE.MeshPhysicalMaterial({
-    color: 0xf7f2e8,
-    roughness: 0.24,
-    metalness: 0.08,
-    clearcoat: 0.85,
-    clearcoatRoughness: 0.14
-  })
-);
-whiteOrb.position.x = 2.5;
-orbsScene.add(whiteOrb);
-
-[blackOrb, goldOrb, whiteOrb].forEach((orb) => {
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.025, 16, 64), goldPBR);
-  halo.rotation.x = Math.PI / 3;
-  orb.add(halo);
-});
-
-/* =========================================================================
    6. POPULATE 18TH SPECIALS IMPERIAL DECREE SCROLLS (Stations 9–12)
    ========================================================================= */
 const ROSES_LIST = [
@@ -580,7 +473,6 @@ function zoomIntoBallroomNow() {
     hasEnteredBallroom = true;
     isOpeningSequenceActive = false;
     resizeClocheScene();
-    resizeOrbsScene();
   }, 1050);
 }
 
@@ -614,7 +506,6 @@ popoutLetter.addEventListener('click', () => {
 const stationElements = Array.from(document.querySelectorAll('.spatial-station'));
 const heroSplitWords = Array.from(document.querySelectorAll('.split-word'));
 const chapterJumpBtns = Array.from(document.querySelectorAll('.chapter-jump-btn[data-station-index]'));
-const walkAffordance = document.getElementById('walk-affordance');
 const progEl = document.getElementById('progress');
 
 let targetZ = 0;
@@ -758,6 +649,7 @@ chapterJumpBtns.forEach((btn) => {
 
 document.getElementById('replay-envelope-btn').addEventListener('click', () => {
   mapPanel.classList.remove('open');
+  mapToggleBtn.setAttribute('aria-expanded', 'false');
   if (zoomTimeoutId) clearTimeout(zoomTimeoutId);
   hasEnteredBallroom = false;
   isOpeningSequenceActive = false;
@@ -766,7 +658,6 @@ document.getElementById('replay-envelope-btn').addEventListener('click', () => {
 
   document.body.classList.add('locked-at-entrance');
   if (entranceHud) entranceHud.classList.remove('fade-out');
-  if (walkAffordance) walkAffordance.classList.remove('hidden-after-scroll');
   envelopeZoomStage.classList.remove('letter-popped');
   envelopeGate.classList.remove('zooming-into-ballroom', 'gate-hidden');
 });
@@ -774,6 +665,7 @@ document.getElementById('replay-envelope-btn').addEventListener('click', () => {
 document.getElementById('music-vol-slider').addEventListener('input', (e) => {
   const v = parseFloat(e.target.value);
   audio.musicVolume = v;
+  audio.syncMusicState();
   document.getElementById('music-vol-val').textContent = `${Math.round(v * 100)}%`;
 });
 document.getElementById('sfx-vol-slider').addEventListener('input', (e) => {
@@ -783,6 +675,7 @@ document.getElementById('sfx-vol-slider').addEventListener('input', (e) => {
 });
 document.getElementById('mute-all-btn').addEventListener('click', () => {
   audio.isMuted = !audio.isMuted;
+  audio.syncMusicState();
   document.getElementById('mute-all-btn').textContent = audio.isMuted ? 'Unmute Audio' : 'Mute / Unmute All';
 });
 
@@ -851,7 +744,7 @@ rsvpForm.addEventListener('submit', (e) => {
   setTimeout(() => {
     waxStampZone.classList.remove('stamping');
     stampRsvpBtn.classList.add('sealed');
-    stampRsvpBtn.innerHTML = 'RSVP Sealed<br/>01.09.2027';
+    stampRsvpBtn.innerHTML = 'RSVP Sent<br/>01.09.2027';
   }, 520);
 });
 
@@ -877,7 +770,6 @@ function handleResize() {
   bgRenderer.setSize(window.innerWidth, window.innerHeight);
   fitBallroomPlaneToViewport();
   resizeClocheScene();
-  resizeOrbsScene();
 }
 
 window.addEventListener('resize', handleResize);
@@ -902,11 +794,6 @@ function animate() {
 
   const walkProgress = THREE.MathUtils.clamp(currentZ / MAX_CORRIDOR_Z, 0, 1);
   if (progEl) progEl.style.transform = `scaleX(${walkProgress})`;
-
-  // Fade bottom scroll hint once user begins exploring
-  if (walkAffordance && hasEnteredBallroom && currentZ > 240) {
-    walkAffordance.classList.add('hidden-after-scroll');
-  }
 
   // Update Active Chapter inside top-right Ballroom Map drawer
   const activeIdx = Math.round(currentZ / STATION_STEP_Z);
@@ -1020,17 +907,6 @@ function animate() {
     }
     cAttr.needsUpdate = true;
     clocheRenderer.render(clocheScene, clocheCam);
-  }
-
-  // Station 13: 3D PBR Swatch Orbs (Obsidian Black, 24k Gold & Ivory White)
-  if (Math.abs(currentZ - 13 * STATION_STEP_Z) < 1100) {
-    blackOrb.rotation.y = elapsed * 0.55;
-    blackOrb.rotation.x = Math.sin(elapsed * 0.7) * 0.2;
-    goldOrb.rotation.y = -elapsed * 0.65;
-    goldOrb.rotation.x = Math.cos(elapsed * 0.7) * 0.2;
-    whiteOrb.rotation.y = elapsed * 0.5;
-    whiteOrb.rotation.x = Math.sin(elapsed * 0.5) * 0.2;
-    orbsRenderer.render(orbsScene, orbsCamera);
   }
 }
 
